@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Disparition à Hawkins</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Special+Elite&family=VT323&display=swap">
+<style>
+/* Concept : un dossier d'enquête de novembre 1983 sur fond de nuit. Carte de Hawkins, talkie, téléphone à cadran, mur d'enquête, et un mode Envers qui change la couleur du monde. */
+:root {
+  --bg: #0b0e13;
+  --bg2: #141a24;
+  --card: #171e2a;
+  --ink: #ebe4d0;
+  --ink-soft: #a9a290;
+  --red: #e2403a;
+  --amber: #f0b548;
+  --paper: #d9cba5;
+  --paper-ink: #2a2216;
+  --paper-soft: #5c4e33;
+  --line: rgba(235, 228, 208, .18);
+  --forest: #12291d;
+  --f-head: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-type: "Special Elite", "Courier New", monospace;
+  --f-lcd: "VT323", "Courier New", monospace;
+  color-scheme: dark;
+}
+body.envers {
+  --bg: #12070a; --bg2: #1e0b10; --card: #25101a; --ink: #efcdc6; --ink-soft: #b78a85;
+  --red: #ff5a48; --amber: #d0553f; --paper: #5a3b36; --paper-ink: #f2dcd4; --paper-soft: #c49a90;
+  --line: rgba(239, 205, 198, .2); --forest: #2c0d12;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% -10%, var(--bg2), var(--bg) 62%);
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 17px;
+  line-height: 1.55;
+  padding-block: 20px 60px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%;
+  transition: background-color .5s;
+}
+body.envers::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image:
+    radial-gradient(2px 2px at 12% 90%, #ffb4a8 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 33% 70%, #ffb4a8 50%, transparent 52%),
+    radial-gradient(2px 2px at 58% 95%, #ffb4a8 50%, transparent 52%),
+    radial-gradient(1.5px 1.5px at 77% 80%, #ffb4a8 50%, transparent 52%),
+    radial-gradient(2px 2px at 91% 60%, #ffb4a8 50%, transparent 52%);
+  animation: spores 14s linear infinite;
+}
+@keyframes spores { from { transform: translateY(40px); opacity: 0; } 20% { opacity: .55; } to { transform: translateY(-90px); opacity: 0; } }
+.wrap { max-width: 720px; margin-inline: auto; position: relative; z-index: 1; }
+h1, h2, h3 { font-family: var(--f-head); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+p { margin: 0 0 .85em; }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+.top { text-align: center; padding: 6px 0 18px; }
+.eyebrow { font-family: var(--f-type); font-size: .78rem; letter-spacing: .18em; color: var(--ink-soft); text-transform: uppercase; margin: 0 0 6px; }
+.top h1 { font-size: clamp(2rem, 8vw, 2.9rem); line-height: 1; color: var(--ink); }
+.top h1 span { color: var(--red); }
+.date-line { font-family: var(--f-type); font-size: .85rem; color: var(--ink-soft); margin-top: 8px; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 22px 20px; }
+.card h2 { font-size: 1.6rem; margin-bottom: 10px; }
+
+form.code { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+label.lbl { display: block; width: 100%; font-family: var(--f-type); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+input[type="text"] {
+  flex: 1 1 200px; min-width: 0; font-family: var(--f-type); font-size: 1.05rem; color: var(--ink);
+  background: rgba(0, 0, 0, .35); border: 1px solid var(--line); border-radius: 2px; padding: 11px 12px;
+}
+button {
+  font-family: var(--f-head); font-weight: 700; font-size: 1.05rem; letter-spacing: .08em; text-transform: uppercase;
+  color: #1a0d0b; background: var(--amber); border: 0; border-radius: 2px; padding: 11px 18px; cursor: pointer; min-height: 44px;
+}
+button:hover { filter: brightness(1.1); }
+button:disabled { opacity: .45; cursor: default; filter: none; }
+button.ghost { background: transparent; color: var(--ink-soft); border: 1px solid var(--line); font-size: .9rem; min-height: 38px; padding: 6px 12px; }
+.err { color: #ff8a7f; font-family: var(--f-type); font-size: .88rem; width: 100%; min-height: 1.2em; margin: 2px 0 0; }
+.hint { color: var(--ink-soft); font-style: italic; }
+
+/* Carte */
+.maphead { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.maphead h2 { font-size: 1.5rem; }
+.progress { display: flex; gap: 5px; }
+.progress i { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--ink-soft); }
+.progress i.on { background: var(--amber); border-color: var(--amber); }
+.mapbox { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px; }
+svg.map { display: block; width: 100%; height: auto; max-height: 82vh; }
+.road { stroke: var(--ink-soft); stroke-width: 1.4; stroke-dasharray: 3 5; fill: none; opacity: .7; }
+.bld { fill: var(--card); stroke: var(--ink); stroke-width: 1.6; transition: fill .2s; }
+.bld.locked { fill: url(#hatch); stroke: var(--ink-soft); stroke-dasharray: 4 3; }
+.forest { fill: var(--forest); stroke: #2f6a4c; stroke-width: 1.6; }
+.pit { fill: #1a1a1f; stroke: #7b7468; stroke-width: 1.6; }
+body.envers .forest { stroke: #a8363f; }
+.fence { fill: none; stroke: var(--red); stroke-width: 1.2; stroke-dasharray: 5 4; opacity: .8; }
+.zone { cursor: pointer; }
+.zone:hover .bld, .zone:focus-visible .bld { fill: #223049; }
+body.envers .zone:hover .bld { fill: #3a1822; }
+.zone:focus-visible { outline: none; }
+.zone:focus-visible .bld, .zone:focus-visible .forest, .zone:focus-visible .pit { stroke: var(--amber); stroke-width: 3; }
+.zone.sel .bld, .zone.sel .forest, .zone.sel .pit { stroke: var(--amber); stroke-width: 3; }
+.zl { font-family: var(--f-head); font-weight: 600; font-size: 14px; letter-spacing: .06em; fill: var(--ink); text-anchor: middle; pointer-events: none; text-transform: uppercase; }
+.zq { font-family: var(--f-head); font-weight: 700; font-size: 28px; fill: var(--ink-soft); text-anchor: middle; pointer-events: none; }
+.lamp { animation: blink 2.6s steps(1) infinite; }
+.lamp:nth-child(2) { animation-delay: .4s; } .lamp:nth-child(3) { animation-delay: 1.1s; } .lamp:nth-child(4) { animation-delay: 1.7s; } .lamp:nth-child(5) { animation-delay: .8s; }
+@keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: .15; } }
+.beacon { animation: pulse 1.8s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.maphint { color: var(--ink-soft); font-size: .95rem; margin: 10px 0 0; }
+.envbtn[aria-pressed="true"] { background: var(--red); color: #fff; border-color: var(--red); }
+
+/* Dossier de lieu */
+#panel { margin-top: 18px; }
+.zhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.zhead h2 { margin: 0; }
+.tag { font-family: var(--f-type); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); }
+.doc { background: var(--paper); color: var(--paper-ink); border-radius: 3px; padding: 20px 18px; font-family: var(--f-type); font-size: .95rem; line-height: 1.6; box-shadow: 0 12px 24px -16px #000; }
+.doc h2, .doc h3 { color: var(--paper-ink); }
+.doc h2 { font-size: 1.5rem; }
+.doc h3 { font-size: 1.05rem; margin: 16px 0 6px; }
+.doc .tag { color: var(--paper-soft); }
+.fiche { border: 1px dashed var(--paper-soft); padding: 8px 12px; margin: 10px 0 14px; font-size: .86rem; }
+.fiche b { font-weight: 400; color: #8a2a20; }
+body.envers .fiche b { color: #ff9a8a; }
+.q { margin: 0 0 .8em; padding-left: 12px; border-left: 2px solid var(--paper-soft); }
+.who { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--paper-soft); }
+.obj { background: rgba(0, 0, 0, .08); border: 1px solid var(--paper-soft); padding: 10px 12px; margin: 10px 0; font-size: .9rem; }
+.obj b { display: block; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--paper-soft); font-weight: 400; margin-bottom: 4px; }
+.code-ink { letter-spacing: .24em; font-size: 1.15rem; }
+.only-envers { display: none; }
+body.envers .only-envers { display: block; }
+body.envers .only-endroit { display: none; }
+.glitch { border: 1px solid #ff5a48; background: rgba(255, 90, 72, .12); padding: 10px 12px; margin: 10px 0; }
+.next { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--paper-soft); font-style: italic; }
+
+/* Mur du salon */
+.lwall { background: #08080d; border: 1px solid #2a2a36; border-radius: 4px; padding: 10px 8px 12px; margin: 10px 0 6px; }
+.lrow { display: flex; justify-content: space-between; margin: 8px 0; }
+.lb { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 7.2%; }
+.lb i { width: 11px; height: 11px; border-radius: 50%; background: #2c2a3a; transition: background .08s, box-shadow .08s; }
+.lb b { font-family: var(--f-type); font-weight: 400; font-size: .74rem; color: #b6ad98; }
+.lb.on i { background: var(--c); box-shadow: 0 0 12px 5px var(--c); }
+.lb.on b { color: #fff; }
+.lctl { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+.lctl .ghost { color: var(--paper-soft); border-color: var(--paper-soft); }
+
+/* Outils : talkie, téléphone, mur d'enquête */
+details.tool { margin-top: 18px; background: #1b1f26; border: 1px solid #3a4150; border-radius: 10px; }
+details.tool > summary { cursor: pointer; padding: 14px 16px; font-family: var(--f-head); font-weight: 700; font-size: 1.25rem; letter-spacing: .08em; text-transform: uppercase; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.tool > summary::-webkit-details-marker { display: none; }
+details.tool > summary::after { content: "+"; font-size: 1.5rem; color: var(--amber); }
+details.tool[open] > summary::after { content: "–"; }
+.toolbody { padding: 0 16px 16px; }
+.lcd { font-family: var(--f-lcd); background: #1d2a12; color: #9fe05a; border: 2px inset #2c3a1c; border-radius: 3px; padding: 6px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
+.lcd .f { font-size: 3rem; line-height: 1; letter-spacing: .1em; }
+.lcd .s { font-size: 1.3rem; text-align: right; opacity: .85; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: stretch; }
+.controls input { flex: 0 1 110px; text-align: center; letter-spacing: .2em; }
+.step { min-width: 46px; padding-inline: 0; font-size: 1.4rem; background: #353c49; color: var(--ink); }
+.lamp-m { width: 14px; height: 14px; border-radius: 50%; background: #3b2a0e; border: 1px solid #6a5420; align-self: center; flex: none; }
+.lamp-m.on { background: var(--amber); box-shadow: 0 0 10px 3px rgba(240, 181, 72, .7); }
+#mo { font-family: var(--f-lcd); font-size: 1.7rem; letter-spacing: .12em; color: var(--amber); min-height: 1.4em; margin-top: 10px; overflow-wrap: anywhere; }
+#tx, #call { margin-top: 8px; font-family: var(--f-type); font-size: .92rem; min-height: 2em; }
+#tx p, #call p { margin: 0 0 .6em; animation: fadein .8s ease both; }
+.sys { color: var(--ink-soft); font-style: italic; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+details.leg { margin-top: 10px; }
+details.leg summary { cursor: pointer; font-family: var(--f-head); font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding: 6px 0; }
+.morse-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 4px 10px; font-family: var(--f-lcd); font-size: 1.25rem; color: var(--amber); margin-top: 6px; }
+.morse-table span b { color: var(--ink); font-weight: 400; display: inline-block; width: 1.4em; }
+
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px auto 0; max-width: 300px; }
+.keys button { background: #353c49; color: var(--ink); font-size: 1.6rem; padding: 8px 0; min-height: 52px; border-radius: 6px; }
+.phonectl { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; justify-content: center; }
+.phonectl .hang { background: var(--red); color: #fff; }
+.choices { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.choices button { text-align: left; text-transform: none; letter-spacing: 0; font-family: var(--f-type); font-weight: 400; font-size: .92rem; background: #2a3140; color: var(--ink); border: 1px solid #4a5366; min-height: 44px; }
+.choices button:disabled { text-decoration: line-through; }
+.you { color: var(--amber); }
+.npc b { color: var(--ink); }
+
+/* Mur d'enquête */
+.board { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 10px; padding: 12px 6px 6px; background: #3b2c1e; background-image: repeating-linear-gradient(45deg, rgba(0,0,0,.08) 0 2px, transparent 2px 6px); border-radius: 6px; border: 4px solid #5a4430; min-height: 120px; }
+@media (max-width: 560px) { .board { grid-template-columns: repeat(2, 1fr); } }
+.pin { position: relative; z-index: 2; text-align: left; text-transform: none; letter-spacing: 0; font-family: var(--f-type); font-weight: 400; font-size: .78rem; line-height: 1.35; background: #e9deb7; color: #2a2216; padding: 12px 8px 8px; border-radius: 2px; border: 2px solid transparent; box-shadow: 0 6px 10px -6px #000; min-height: 88px; }
+.pin::before { content: ""; position: absolute; top: -5px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--red); box-shadow: 0 1px 2px #000; }
+.pin.sel { border-color: var(--amber); transform: rotate(-1.5deg); }
+.pin.locked { background: rgba(233, 222, 183, .18); color: rgba(235, 228, 208, .55); box-shadow: none; text-align: center; font-size: 1.4rem; }
+.pin.locked::before { background: #6a5a4a; }
+#threads { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+#threads path { fill: none; stroke: #e2403a; stroke-width: 2; opacity: .9; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.links button { font-size: .78rem; min-height: 32px; padding: 3px 10px; text-transform: none; letter-spacing: 0; font-family: var(--f-type); font-weight: 400; background: #2a3140; color: var(--ink); border: 1px solid #4a5366; }
+.wallmsg { font-family: var(--f-type); font-size: .9rem; margin-top: 10px; }
+.wallmsg.good { color: #8ee08f; }
+
+/* Carnet */
+details.notes { margin-top: 22px; }
+details.notes summary { font-family: var(--f-head); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: 1.15rem; cursor: pointer; padding: 8px 0; }
+details.notes ul { margin: 6px 0 0; padding-left: 1.1rem; }
+details.notes li { margin-bottom: .5em; }
+.foot { margin-top: 26px; text-align: center; }
+
+/* Accusation */
+fieldset { border: 1px solid var(--paper-soft); border-radius: 3px; padding: 10px 14px 12px; margin: 0 0 14px; min-width: 0; }
+legend { font-family: var(--f-head); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 0 6px; }
+.opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; min-height: 44px; }
+.opt input { margin-top: 5px; accent-color: #8a2a20; width: 18px; height: 18px; flex: none; }
+.verdict { margin-top: 16px; padding-left: 14px; }
+.verdict.good { border-left: 4px solid #3f8a46; }
+.verdict.bad { border-left: 4px solid #8a2a20; }
+.doc button { background: var(--paper-ink); color: var(--paper); }
+body.envers .doc button { background: var(--amber); color: #1a0d0b; }
+.lockcard form.code input { background: rgba(0, 0, 0, .35); }
+
+@media (max-width: 420px) { body { font-size: 16px; } .card { padding: 18px 14px; } .lcd .f { font-size: 2.5rem; } .lb b { font-size: .66rem; } .lb i { width: 9px; height: 9px; } }
+@media (prefers-reduced-motion: reduce) { .lamp, .beacon, body.envers::after { animation: none; } #tx p, #call p { animation: none; } }
+
+.mus { position: fixed; right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50; display: flex; align-items: center; gap: 8px; background: var(--card, var(--paper)); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 8px; box-shadow: 0 4px 16px rgba(0,0,0,.35); font: 13px/1 system-ui, sans-serif; }
+.mus button { all: unset; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; }
+.mus button:focus-visible { outline: 2px solid currentColor; }
+.mus button[aria-pressed="true"] { background: var(--ink); color: var(--card, var(--paper)); }
+.mus .mus-extra { display: none; align-items: center; gap: 8px; }
+.mus.open .mus-extra { display: flex; }
+.mus input[type=range] { width: 84px; accent-color: currentColor; }
+.mus .mus-title { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
+@media (max-width: 420px) { .mus .mus-title { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="top">
+    <p class="eyebrow">Comté de Hawkins · Indiana · Novembre 1983</p>
+    <h1>Disparition <span>à Hawkins</span></h1>
+    <p class="date-line">Dossier n° 83-1106 · Will Byers, 12 ans</p>
+  </header>
+
+  <section id="v-portal" hidden>
+    <div class="card">
+      <h2>Fréquence de ralliement</h2>
+      <p>Le message qui vous a été remis est codé. Une fois déchiffré, il vous donne le mot de passe qui ouvre le dossier.</p>
+      <form class="code" id="f-portal" autocomplete="off">
+        <label class="lbl" for="portal-code">Mot de passe</label>
+        <input type="text" id="portal-code" autocapitalize="characters" spellcheck="false" aria-describedby="portal-err">
+        <button type="submit">Ouvrir le dossier</button>
+        <p class="err" id="portal-err" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="v-intro" hidden>
+    <div class="card">
+      <h2>Briefing</h2>
+      <p>Dans la nuit du 6 novembre 1983, Will Byers n'est pas rentré chez lui. La police parle d'une fugue. Sa mère n'y croit pas. Ses amis non plus.</p>
+      <p>Vous faites partie de la bande. Vous avez gardé le talkie-walkie de rechange de Will, un téléphone, une pochette de pièces à conviction et un mur pour accrocher vos pistes. Tout le reste, il faut aller le chercher.</p>
+      <p>Trois règles : <b>recoupez les témoignages</b>, <b>écoutez les ondes</b>, et gardez en tête que <b>certains lieux ont un second visage</b>. Le bouton « Envers » de la carte vous laisse les regarder autrement.</p>
+      <button type="button" id="b-start">Commencer l'enquête</button>
+    </div>
+  </section>
+
+  <section id="v-app" hidden>
+    <div class="maphead">
+      <h2>Carte de Hawkins</h2>
+      <div class="progress" id="progress" aria-hidden="true"></div>
+      <button type="button" class="ghost envbtn" id="b-env" aria-pressed="false">Voir l'Envers</button>
+    </div>
+    <div class="mapbox"><div id="map"></div></div>
+    <p class="maphint" id="maphint">Touchez un lieu pour l'examiner. Les lieux marqués d'un « ? » demandent un code.</p>
+
+    <div id="panel" aria-live="polite"></div>
+
+    <details class="tool" id="d-walkie">
+      <summary>Talkie-walkie de Will</summary>
+      <div class="toolbody">
+        <p class="hint" style="margin:0 0 10px">Réglez une fréquence à trois chiffres, puis écoutez. Les parasites ne disent rien, mais les silences non plus.</p>
+        <div class="lcd" aria-live="polite"><span class="f" id="fd">000</span><span class="s" id="fs">En veille</span></div>
+        <div class="controls">
+          <button type="button" class="step" id="b-minus" aria-label="Fréquence moins un">−</button>
+          <input type="text" id="fi" inputmode="numeric" maxlength="3" value="000" aria-label="Fréquence">
+          <button type="button" class="step" id="b-plus" aria-label="Fréquence plus un">+</button>
+          <button type="button" id="b-listen">Écouter</button>
+          <span class="lamp-m" id="lamp" aria-hidden="true"></span>
+          <button type="button" class="ghost" id="b-snd" aria-pressed="true">Son : activé</button>
+        </div>
+        <div id="mo" aria-live="polite"></div>
+        <div id="tx" aria-live="polite"></div>
+        <details class="leg">
+          <summary>Table du code Morse</summary>
+          <div class="morse-table" id="morse-table"></div>
+        </details>
+      </div>
+    </details>
+
+    <details class="tool" id="d-phone">
+      <summary>Téléphone</summary>
+      <div class="toolbody">
+        <p class="hint" style="margin:0 0 10px">Composez un numéro à sept chiffres. Les numéros se trouvent dans les pièces de la pochette et sur les lieux.</p>
+        <div class="lcd"><span class="f" id="pnum">- - -</span><span class="s" id="pstat">Libre</span></div>
+        <div class="keys" id="keys"></div>
+        <div class="phonectl">
+          <button type="button" id="b-call">Appeler</button>
+          <button type="button" class="ghost" id="b-del">Effacer</button>
+          <button type="button" class="hang" id="b-hang">Raccrocher</button>
+        </div>
+        <div id="call" aria-live="polite"></div>
+      </div>
+    </details>
+
+    <details class="tool" id="d-wall">
+      <summary>Mur d'enquête</summary>
+      <div class="toolbody">
+        <p class="hint" style="margin:0 0 10px">Touchez une pièce, puis une autre, pour tendre un fil entre elles. Regroupez les pièces qui parlent de la même chose. Touchez un fil dans la liste pour le défaire.</p>
+        <div class="board" id="board"><svg id="threads" aria-hidden="true"></svg></div>
+        <div class="links" id="linklist"></div>
+        <div class="controls"><button type="button" id="b-analyse">Analyser le mur</button></div>
+        <p class="wallmsg" id="wallmsg" role="status"></p>
+      </div>
+    </details>
+
+    <details class="notes" id="notes"></details>
+
+    <div class="foot">
+      <button type="button" class="ghost" id="b-reset">Effacer ma progression</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* Dossier audio optionnel : mettre 'audio/' une fois les fichiers .mp3 ajoutés à côté de index.html. */
+  var AUDIO_DIR = 'audio/';
+  /* Voix VF : un seul fichier voix-vf.mp3 ; chaque moment pointe vers un extrait [début, fin] en secondes. */
+  var VOICES = { commissariat: [0, 90], grille: [90, 196], sous: [196, 279], solved: [279, 392], lights: [0, 151, 'voix-joyce.mp3'], foret: [0, 53, 'voix-onze.mp3'] };
+  var voiceA = null, voiceT = null, voiceF = '';
+
+  var CODES = {
+    portal: 'SEFXS0lOUw==', wheeler: 'V0hFRUxFUg==', foret: 'MjA1Mg==', ecole: 'Q0xBUktF',
+    commissariat: 'SE9QUEVS', benny: 'MjE0Nw==', arcade: 'QVJDQURF', carriere: 'Q0FSUklFUkU=',
+    antenne: 'NDky', grille: 'NDQxNw==', sous: 'MDc0MTEyNjM='
+  };
+  var NUMERIC = { foret: 1, benny: 1, antenne: 1, grille: 1, sous: 1 };
+  function norm(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+  function check(key, val) {
+    var n = norm(val);
+    if (NUMERIC[key]) { n = n.replace(/H/g, ''); }
+    return n !== '' && btoa(n) === CODES[key];
+  }
+  function $(id) { return document.getElementById(id); }
+
+  var KEY = 'enquete-hawkins-1983-v2';
+  var DEF = function () { return { portal: false, intro: false, open: { byers: true }, heard: {}, calls: {}, links: [], wall: false, solved: false, env: false, snd: true }; };
+  var S = DEF();
+  try { var raw = localStorage.getItem(KEY); if (raw) { S = Object.assign(DEF(), JSON.parse(raw)); } } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function q(who, txt) { return '<p class="q"><span class="who">' + who + '</span>' + txt + '</p>'; }
+  function obj(title, txt) { return '<div class="obj"><b>' + title + '</b>' + txt + '</div>'; }
+  function fiche(txt) { return '<div class="fiche">' + txt + '</div>'; }
+  function opt(name, val, label) { return '<label class="opt"><input type="radio" name="' + name + '" value="' + val + '"><span>' + label + '</span></label>'; }
+
+  /* ---------- Lieux ---------- */
+  var ZONES = [
+    { id: 'byers', name: 'Maison des Byers', lines: ['Maison des', 'Byers'], kind: 'rect', x: 20, y: 140, w: 120, h: 80,
+      note: 'Will a disparu le 6 novembre 1983. Son talkie était bloqué sur 214. Un devoir de sciences porte la signature de M. Clarke. Les lampes de Joyce ont clignoté en message.',
+      common: function () {
+        return fiche(`Témoins : <b>Joyce Byers</b>, <b>Jonathan Byers</b><br>Lieu : maison des Byers · Statut : <b>ouverte</b>`) +
+        `<p>Will, douze ans, a quitté la partie de jeu de rôle chez les Wheeler et n'est jamais arrivé chez lui. Son vélo a été retrouvé abandonné à la lisière de la forêt.</p>
+        <h3>Déclarations</h3>` +
+        q('Joyce Byers', `« Le couvre-feu, c'est vingt et une heures. Will le sait. Il n'a jamais une minute de retard. »`) +
+        q('Joyce Byers', `« J'ai appelé tous les parents. La partie était finie, tout le monde est rentré. Mais personne n'est d'accord sur l'heure à laquelle Will est parti. »`) +
+        q('Joyce Byers', `« Cette nuit, les lampes de la maison se sont mises à clignoter. Pas au hasard. J'ai peint l'alphabet sur le mur du salon pour essayer de comprendre. »`) +
+        q('Jonathan Byers', `« J'ai retrouvé son vélo vers minuit, à la lisière de la forêt. Son talkie était dans le panier, encore allumé. Le cadran était resté bloqué sur <b>214</b>. »`) +
+        `<h3>Objets examinés</h3>` +
+        obj('Sur la table de la cuisine', `Un devoir de sciences noté 15/20, annoté « Belle curiosité, continuez ». Signé : <b>M. Clarke</b>.`) +
+        obj('À côté', `Le talkie-walkie de rechange que Will vous avait confié, et un téléphone à cadran. Les deux se trouvent plus bas sur cette page.`) +
+        `<h3>Le mur du salon</h3>
+        <p>L'alphabet est peint en deux rangées. Une guirlande est accrochée sous chaque lettre. Quand la maison « parle », les ampoules s'allument une à une.</p>
+        <div id="lights"></div>`;
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, les guirlandes de la maison clignotent par à-coups. Une seule lettre reste allumée, puis plus rien. Rien d'autre à relever.</div>`;
+      }
+    },
+    { id: 'wheeler', name: 'Maison des Wheeler', lines: ['Maison des', 'Wheeler'], kind: 'rect', x: 280, y: 140, w: 120, h: 80,
+      hint: 'Le dernier message de Will est un signal bref et régulier. Réglez le talkie sur la fréquence que Jonathan a lue sur le cadran.',
+      note: 'Trois versions de l\'heure du départ ; un ticket de pizza donne la seule heure certaine. Will a recopié l\'essentiel dans son cahier (pochette) et sur sa fiche de personnage.',
+      common: function () {
+        return fiche(`Témoins : <b>Mike Wheeler</b>, <b>Dustin Henderson</b>, <b>Lucas Sinclair</b><br>Lieu : sous-sol des Wheeler · Statut : <b>ouverte</b>`) +
+        `<p>C'est ici que la partie a eu lieu. Les trois garçons étaient avec Will jusqu'à son départ, mais leurs versions ne concordent pas.</p>
+        <h3>Déclarations</h3>` +
+        q('Mike Wheeler', `« La partie s'est terminée tard. Will est parti vers vingt heures trente, je crois. »`) +
+        q('Lucas Sinclair', `« Non, il était plus de vingt et une heures quinze. On l'a même chambré parce qu'il allait être en retard. »`) +
+        q('Dustin Henderson', `« Vous racontez n'importe quoi. Will a quitté la table juste après la livraison de la pizza. Le ticket est encore là, regardez. »`) +
+        `<h3>Objets examinés</h3>` +
+        obj('Ticket de pizzeria, sur la table', `COMMANDE REÇUE : 20:41<br>LIVRÉE : 20:52<br>TOTAL : 6,50 $`) +
+        obj('Cahier à spirale de Will', `Will y a tout recopié, en code. Il est dans votre pochette, avec la liste de ses contacts.`) +
+        obj('Fiche de personnage', `La fiche de « Will le Sage », le magicien de la bande. Elle est dans votre pochette. Will y a rangé son équipement dans un ordre précis.`) +
+        `<p class="next">Une seule heure est certaine dans cette pièce. C'est elle qui vous dira où chercher ensuite.</p>`;
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, la carte de la campagne se couvre de fines lignes sombres. Une croix a été tracée sur la forêt. Dans un coin : « À chaque endroit, il y a deux visages ».</div>`;
+      }
+    },
+    { id: 'foret', name: 'La forêt', lines: ['La forêt'], kind: 'poly', pts: '20,42 110,22 200,30 252,62 236,106 130,112 40,106', cx: 135, cy: 68,
+      hint: 'Pour reconstituer le trajet de Will, il faut l\'heure exacte à laquelle il a quitté les Wheeler. Quatre chiffres, par exemple 1830.',
+      note: 'Vélo abandonné, piquet « Relevé n° 07 » posé par le laboratoire. Un panneau indique la route de la carrière. Dans l\'Envers : la fréquence 087.',
+      common: function () {
+        return fiche(`Lieu : lisière de la forêt · Statut : <b>ouverte</b>`) +
+        `<p>Le vélo de Will gît contre un tronc, la roue avant encore tournante. Les traces de pas dans la boue vont droit vers les arbres, puis s'arrêtent net. Des traces de pneus étroits longent le chemin, côté route de la carrière.</p>` +
+        obj('Piquet métallique, planté récemment', `Une étiquette : <b>RELEVÉ N° 07</b>. Aucun nom, aucun logo. Le laboratoire marque ses points d'observation de cette façon.`) +
+        obj('Panneau', `« Route de la carrière · 3 km ».`);
+      },
+      endroit: function () {
+        return `<p class="next only-endroit">Les arbres semblent attendre quelque chose. Il y a des endroits où ce qui manque ne se voit que de l'autre côté.</p>`;
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, la forêt est couverte de filaments sombres. Sur un tronc, quelqu'un a gravé des chiffres à la hâte : <b class="code-ink">0 8 7</b>. Plus bas, trois mots : « écoute la nuit ».</div>`;
+      }
+    },
+    { id: 'antenne', name: 'Antenne radio', lines: ['Antenne', 'radio'], kind: 'rect', x: 280, y: 20, w: 120, h: 80,
+      hint: 'La radio locale a annoncé une maintenance. Le code de service a été donné à l\'antenne. Trois chiffres.',
+      note: 'Émetteur du mont Gris : allumé à 21 h 38 le 6 novembre, commandé à distance depuis le laboratoire. Fréquence de service peinte sur le boîtier : 311.',
+      common: function () {
+        return fiche(`Témoin : <b>le technicien de l'antenne</b> (absent)<br>Lieu : cabine de l'émetteur du mont Gris · Statut : <b>ouverte</b>`) +
+        `<p>La porte de la cabine est entrebâillée. Une thermos de café est encore tiède. Personne.</p>` +
+        obj('Cahier de maintenance', `4 NOV · installation du nouvel émetteur, <i>matériel fourni par le laboratoire</i><br>6 NOV · allumage nocturne : <b>21 h 38 → 21 h 52</b>, <i>commandé à distance</i><br>Note au crayon : « Ne rien toucher. Appeler le poste 6310 en cas de problème. »`) +
+        obj('Sur le boîtier', `Une fréquence de service est peinte au pochoir : <b>311</b>.`) +
+        `<p class="next">Un émetteur qu'on allume à distance pendant quatorze minutes, juste au moment où Will disparaît. Ce n'est pas un hasard.</p>`;
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, l'antenne est couverte de filaments. Elle bat comme un cœur, lentement, toutes les quatre secondes.</div>`;
+      }
+    },
+    { id: 'ecole', name: 'Collège de Hawkins', lines: ['Collège de', 'Hawkins'], kind: 'rect', x: 150, y: 140, w: 120, h: 80,
+      hint: 'Un devoir de sciences est resté sur la table de Joyce. Le nom de celui qui l\'a noté ouvre la porte.',
+      note: 'Chiffre de César : décaler chaque lettre de trois rangs vers l\'avant. Pour lire, reculer de trois. M. Clarke a vu une camionnette blanche près de l\'antenne.',
+      common: function () {
+        return fiche(`Témoin : <b>M. Clarke</b>, professeur de sciences<br>Lieu : salle de sciences · Statut : <b>ouverte</b>`) +
+        q('M. Clarke', `« Will est un élève brillant, curieux, un peu timide. Il aime les ondes, comme tout le club audiovisuel. »`) +
+        q('M. Clarke', `« Il y a trois jours, il m'a demandé comment on cache un message. Je lui ai montré le chiffre de César : on décale chaque lettre de trois rangs vers l'avant dans l'alphabet. Pour lire, on recule de trois. »`) +
+        q('M. Clarke', `« La semaine dernière, j'ai aperçu une camionnette blanche près de l'antenne, au mont Gris. Sans plaque lisible. Je n'y ai pas prêté attention. »`) +
+        obj('Au tableau', `A → D · B → E · C → F · …<br>Décalage de trois rangs vers l'avant.`);
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, la salle de sciences est vide. Au tableau, une seule phrase effacée à moitié : « L'antenne écoute. »</div>`;
+      }
+    },
+    { id: 'commissariat', name: 'Commissariat', lines: ['Commissariat'], kind: 'rect', x: 20, y: 260, w: 120, h: 80,
+      hint: 'Will a écrit un nom en code dans son cahier. Le chiffre de César se lit en reculant.',
+      note: 'Appel de Benny à 21 h 47 : camion blanc sans plaque derrière le restaurant. Le numéro du scellé est dans le rapport papier.',
+      common: function () {
+        return fiche(`Témoin : <b>Chef Jim Hopper</b><br>Lieu : bureau du chef de la police · Statut : <b>ouverte</b>`) +
+        q('Jim Hopper', `« Un gamin de douze ans qui ne répond plus, ça fait toujours un peu de bruit dans mon bureau. »`) +
+        q('Jim Hopper', `« Jonathan Byers a été interrogé. Il a fini son service à vingt-deux heures, cinq témoins. Il a retrouvé le vélo en rentrant. Rien à lui reprocher. »`) +
+        q('Jim Hopper', `« On m'a dit que le laboratoire n'a rien à voir avec ça. J'aime pas qu'on me le dise avant que je pose la question. »`) +
+        `<h3>Pièces au dossier</h3>` +
+        obj('Scellé', `Un talkie-walkie récupéré dans le panier d'un vélo d'enfant. Fréquence bloquée. Aucune empreinte exploitable. <i>Le numéro du scellé figure dans le rapport de Hopper (pochette).</i>`) +
+        obj('Registre des appels', `Appel reçu à <b>21 h 47</b> du restaurant Benny's Burger Barn : « un camion blanc sans plaque, garé derrière, deux hommes en blouse qui regardent la forêt ».`);
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, le registre des appels est blanc. Une inscription au mur, laissée par quelqu'un qui a eu peur : « Ils savent ce qu'on sait ».</div>`;
+      }
+    },
+    { id: 'benny', name: 'Benny\'s Burger Barn', lines: ['Benny\'s', 'Burger Barn'], kind: 'rect', x: 150, y: 260, w: 120, h: 80,
+      hint: 'Le registre du commissariat note l\'heure d\'un appel. Quatre chiffres, sans les deux-points.',
+      note: 'Camion blanc sans plaque, deux hommes en blouse. Ils ont payé deux cafés en liquide avant l\'appel à la police. Le bon ticket est dans la pochette.',
+      common: function () {
+        return fiche(`Témoin : <b>Benny Hammond</b>, gérant<br>Lieu : restaurant · Statut : <b>ouverte</b>`) +
+        q('Benny Hammond', `« J'ai fermé tard, comme d'habitude. Derrière, un camion blanc, sans plaque. Deux types en blouse, qui regardaient la forêt comme s'ils attendaient quelque chose. »`) +
+        q('Benny Hammond', `« Ils m'ont demandé un café. Deux cafés noirs, en fait, payés en liquide, 1,60 $ le tout. C'était avant que j'appelle la police, à vingt et une heures quarante-sept. »`) +
+        q('Benny Hammond', `« Je garde tous les tickets de la soirée dans une boîte. Je vous en ai mis dans votre pochette. Il y en a un seul qui correspond. »`) +
+        q('Benny Hammond', `« Je connais le petit Byers. Il vient souvent avec sa bande. Je n'ai rien contre lui, je vous le jure. »`) +
+        obj('Ce qu\'il faut chercher', `Parmi les tickets de la pochette : celui des <b>deux cafés</b> payés <b>avant</b> l'appel à la police. Son numéro est une des quatre références du laboratoire.`);
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, les néons du restaurant grésillent. Sur le comptoir, deux tasses encore chaudes, et personne.</div>`;
+      }
+    },
+    { id: 'arcade', name: 'Salle d\'arcade', lines: ['Salle', 'd\'arcade'], kind: 'rect', x: 280, y: 260, w: 120, h: 80,
+      hint: 'Will a rangé l\'équipement de sa fiche de personnage dans un ordre précis. Les initiales ne mentent pas.',
+      note: 'Will a battu le record de la semaine. Ticket de score dans la pochette. Un homme en blouse le surveillait depuis la vitre.',
+      common: function () {
+        return fiche(`Témoin : <b>le gérant</b><br>Lieu : salle d'arcade de Hawkins · Statut : <b>ouverte</b>`) +
+        q('Le gérant', `« Will est passé en milieu de soirée. Il a lancé une partie et il a fait le meilleur score de la semaine. Il a pris son ticket et il est reparti, assez vite. »`) +
+        q('Le gérant', `« Un homme en blouse blanche est passé ensuite. Il n'est pas entré. Il regardait par la vitre, comme s'il cherchait quelqu'un. »`) +
+        obj('Tableau des scores, mur du fond', `1. W.B. · 41 800<br>2. D.H. · 38 120<br>3. L.S. · 35 970<br>4. M.W. · 31 400`) +
+        obj('Ticket de score', `La borne imprime un ticket à chaque record. Celui de Will est dans votre pochette. Le gérant a mis son numéro de téléphone dessus.`);
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, toutes les bornes sont éteintes sauf une. Son écran affiche un mot clignotant : « SORTIE ».</div>`;
+      }
+    },
+    { id: 'carriere', name: 'La carrière', lines: ['La carrière'], kind: 'pit', pts: '22,402 72,382 135,392 142,445 86,466 28,452', cx: 82, cy: 424,
+      hint: 'Will a donné le nom de l\'endroit où il se trouve dans sa deuxième transmission. Il faut d\'abord trouver sur quelle fréquence elle passe.',
+      note: 'Clôture cisaillée, mêmes traces de pneus étroits que dans la forêt, piquet n° 08. Dans l\'Envers : un passage vertical.',
+      common: function () {
+        return fiche(`Lieu : carrière abandonnée, route de la carrière · Statut : <b>ouverte</b>`) +
+        `<p>Un grand trou, rempli d'une eau noire et immobile. La clôture a été cisaillée à la pince, proprement. Des traces de pneus étroits mènent jusqu'au bord, puis s'arrêtent.</p>` +
+        obj('Piquet métallique', `Même étiquette que dans la forêt : <b>RELEVÉ N° 08</b>. Aucun nom, aucun logo.`) +
+        obj('Sur la clôture', `Un morceau de tissu blanc accroché au fil coupé.`);
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, un grand cercle de filaments recouvre le fond du trou. Au centre, un passage vertical, étroit, qui descend. Le piquet n° 08 vibre.</div>`;
+      }
+    },
+    { id: 'grille', name: 'Laboratoire : grille', lines: ['Laboratoire', 'grille'], kind: 'rect', x: 150, y: 380, w: 120, h: 80, fence: true,
+      hint: 'Un badge d\'accès a été déchiré et jeté. Sa pochette est incomplète : il faut en reconstituer les morceaux. Quatre chiffres.',
+      note: 'Registre de la grille : camionnette sortie à 21 h 05 par la grille 63, rentrée à 22 h 10. Le sous-sol ne s\'ouvre qu\'avec quatre numéros.',
+      common: function () {
+        return fiche(`Témoin : <b>le garde de la grille</b><br>Lieu : entrée de service, laboratoire national · Statut : <b>ouverte</b>`) +
+        q('Le garde', `« Rien à signaler cette nuit. Circulation normale. »`) +
+        obj('Registre des sorties, page du 6 novembre', `21:05 · SORTIE · camionnette n° 3 · <b>grille 63</b><br>22:10 · ENTRÉE · camionnette n° 3 · grille 63<br><i>Aucun nom d'équipage.</i>`) +
+        obj('Plaque sur le portail', `<b>GRILLE N° 63</b> · Accès réservé · Habilitation 4417 et plus.`) +
+        `<p class="next">La camionnette est sortie du laboratoire à 21 h 05, et elle y est rentrée à 22 h 10. Entre les deux, elle est passée chez Benny's, près de la forêt, et à l'antenne.</p>`;
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, le grillage est couvert de filaments. Derrière, un escalier qui descend dans le noir. Une porte en bas porte un panneau : « SOUS-SOL ».</div>`;
+      }
+    },
+    { id: 'sous', name: 'Laboratoire : sous-sol', lines: ['Laboratoire', 'sous-sol'], kind: 'rect', x: 280, y: 380, w: 120, h: 80, hiddenUntil: 'wall',
+      hint: 'Quatre numéros de deux chiffres, dans l\'ordre donné à la radio. Les gens qui travaillent ici ne sont pas toujours discrets.',
+      note: 'Dernière étape.',
+      common: function () {
+        if (S.solved) { return verdictHtml(true); }
+        return fiche(`Lieu : sous-sol du laboratoire national de Hawkins · Statut : <b>accès accordé</b>`) +
+        `<p>La porte cède. Au sous-sol, une salle de contrôle. Au centre, un grand cadre métallique encore tiède. Sur un tableau, quelqu'un a écrit à la craie : <i>« Passage instable. Sujet W. non récupérable par la voie normale. »</i></p>
+        <p>Vous avez tous les éléments. Il est temps de désigner le responsable, de dire sur quoi vous vous appuyez, et de dire où se trouve Will.</p>
+        <form id="f-accuse" autocomplete="off">
+        <fieldset><legend>Qui est responsable ?</legend>` +
+        opt('s', 'jonathan', 'Jonathan Byers') + opt('s', 'benny', 'Benny Hammond') + opt('s', 'clarke', 'M. Clarke') + opt('s', 'labo', 'Le laboratoire') +
+        `</fieldset><fieldset><legend>Quelle preuve est décisive ?</legend>` +
+        opt('p', 'a', 'La déposition de Jonathan Byers') + opt('p', 'b', 'Les relevés du laboratoire dans la forêt et la carrière, et l\'antenne allumée à distance') + opt('p', 'c', 'L\'appel de Benny à 21 h 47') + opt('p', 'd', 'Le devoir de sciences de M. Clarke') +
+        `</fieldset><fieldset><legend>Où est Will ?</legend>` +
+        opt('w', 'foret', 'Perdu dans la forêt') + opt('w', 'wheeler', 'Caché chez les Wheeler') + opt('w', 'envers', 'De l\'autre côté, dans l\'Envers') + opt('w', 'fugue', 'Parti de lui-même') +
+        `</fieldset><button type="submit">Déposer l'accusation</button><p class="err" id="accuse-err" role="alert"></p></form><div id="verdict"></div>`;
+      },
+      envers: function () {
+        return `<div class="glitch">Dans l'Envers, le cadre métallique est ouvert. Derrière, un couloir de filaments qui s'étend à perte de vue.</div>`;
+      }
+    }
+  ];
+  function verdictHtml(good, hint) {
+    if (good) {
+      return `<div class="verdict good"><h3>Accusation validée</h3>
+        <p>Vous avez vu juste. Will n'a pas fui, et personne dans son entourage n'est coupable. Une expérience du laboratoire a ouvert un passage vers un endroit que vous avez vu en miroir toute la soirée : l'Envers. Will y a été aspiré cette nuit-là. Les relevés dans la forêt et à la carrière marquaient les points d'observation, l'antenne servait de relais, et la conversation radio du laboratoire montre qu'ils savaient.</p>
+        <p>Le dossier est transmis. Ce n'est que le début. Will est vivant, et ses amis comptent sur vous.</p>
+        <p class="next">Une dernière pièce n'apparaît dans aucun dossier. Elle est entre les mains de la personne qui vous a remis la pochette. Allez la voir.</p></div>`;
+    }
+    return '<div class="verdict bad"><h3>Accusation rejetée</h3><p>' + hint + '</p></div>';
+  }
+
+  /* ---------- Talkie ---------- */
+  var FREQ = {
+    '214': { title: 'Dernière transmission de Will', lines: [
+      { sys: 'Parasites. Une respiration, puis une voix d\'enfant, hachée.' },
+      { who: 'Will (enregistrement)', txt: '« …quelqu\'un… m\'entend… je suis… il fait noir… »' },
+      { sys: 'La voix s\'éteint. Un signal bref et régulier prend le relais. Écoutez-le, il se répète.', morse: 'WHEELER' }
+    ] },
+    '238': { title: 'Seconde transmission de Will', lines: [
+      { sys: 'Une voix d\'enfant, très faible, noyée dans un bourdonnement.' },
+      { who: 'Will (enregistrement)', txt: '« …c\'est un trou… de l\'eau noire… je vois l\'antenne qui clignote… je ne peux pas rester ici… »' },
+      { sys: 'La voix s\'éteint. Le même signal bref revient, avec un autre message.', morse: 'CARRIERE' }
+    ] },
+    '087': { title: 'Conversation du laboratoire', lines: [
+      { sys: 'Voix d\'adultes, très hachées. Un grésillement couvre la moitié des mots.' },
+      { who: 'Voix 1', txt: '« Équipe B à base. Le sujet est toujours hors secteur. »' },
+      { who: 'Voix 2', txt: '« Reçu. Les quatre références sont recensées : le relevé du point de perte, le scellé de la police, le justificatif du restaurant, et le numéro de grille. »' },
+      { who: 'Voix 1', txt: '« Code d\'ouverture du sous-sol : les quatre numéros, dans cet ordre. Deux chiffres chacun. »' },
+      { who: 'Voix 2', txt: '« Et les enfants ? »' },
+      { who: 'Voix 1', txt: '« Personne ne doit remonter jusqu\'à nous. Coupez. »' }
+    ] },
+    '311': { title: 'Fréquence de service de l\'antenne', lines: [
+      { sys: 'Un bip régulier, puis une voix d\'homme, fatiguée.' },
+      { who: 'Technicien', txt: '« Poste 6310 pour l\'équipe de nuit. L\'émetteur s\'est rallumé tout seul. Je ne passe pas par la grille principale, on me l\'a interdit. »' },
+      { who: 'Technicien', txt: '« Si quelqu\'un entend ça, appelez le standard du laboratoire et demandez le 6310. »' }
+    ] },
+    '108': { title: 'Le canal de Mike', lines: [
+      { sys: 'Une voix jeune, enrouée.' },
+      { who: 'Mike', txt: '« Will, c\'est Mike. Je suis dans la cave. Si tu m\'entends, réponds, n\'importe quoi. »' },
+      { who: 'Mike', txt: '« Dustin et Lucas sont avec moi. On ne dort pas. Si tu veux me joindre, mon numéro est dans ton cahier. »' }
+    ] },
+    '345': { title: 'Radio Hawkins', lines: [
+      { sys: 'Une annonce, lue d\'une voix calme.' },
+      { who: 'Radio Hawkins', txt: '« Une nuit froide s\'annonce sur le comté. Les habitants sont invités à rester chez eux. »' },
+      { who: 'Radio Hawkins', txt: '« Rappel aux techniciens : l\'émetteur du mont Gris est en maintenance cette semaine. Accès à la cabine : code de service quatre, neuf, deux. »' }
+    ] }
+  };
+  var MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+  var U = 0.2;
+  function morseLen(text) {
+    var t = 0.3;
+    text.split('').forEach(function (ch) { (MORSE[ch] || '').split('').forEach(function (s) { t += (s === '.' ? U : 3 * U) + U; }); t += 2 * U; });
+    return t;
+  }
+
+  var AC = window.AudioContext || window.webkitAudioContext, ctx = null, nSrc = null, nGain = null, TM = [];
+  function audio() {
+    if (!AC || !S.snd) { return null; }
+    if (!ctx) { try { ctx = new AC(); } catch (e) { return null; } }
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    return ctx;
+  }
+  function noise(level) {
+    var c = audio(); if (!c) { return; }
+    if (!nSrc) {
+      var len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+      for (var i = 0; i < len; i++) { d[i] = Math.random() * 2 - 1; }
+      nSrc = c.createBufferSource(); nSrc.buffer = b; nSrc.loop = true;
+      var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.5;
+      nGain = c.createGain(); nGain.gain.value = 0;
+      nSrc.connect(f); f.connect(nGain); nGain.connect(c.destination); nSrc.start();
+    }
+    nGain.gain.setTargetAtTime(level, c.currentTime, 0.05);
+  }
+  function quiet() { if (nGain && ctx) { nGain.gain.setTargetAtTime(0, ctx.currentTime, 0.2); } }
+  function tone(t0, dur, f1, f2, vol) {
+    var c = audio(); if (!c) { return; }
+    [f1, f2].forEach(function (fr) {
+      if (!fr) { return; }
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = fr; g.gain.value = 0;
+      o.connect(g); g.connect(c.destination);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+      g.gain.setValueAtTime(vol, t0 + dur - 0.01); g.gain.linearRampToValueAtTime(0, t0 + dur);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    });
+  }
+  function clearTimers() { TM.forEach(clearTimeout); TM = []; }
+  function later(fn, ms) { TM.push(setTimeout(fn, ms)); return TM[TM.length - 1]; }
+
+  function playMorse(text) {
+    var c = audio(), t = 0.3, ev = [];
+    text.split('').forEach(function (ch) {
+      var code = MORSE[ch]; if (!code) { return; }
+      code.split('').forEach(function (sym) { var d = sym === '.' ? U : 3 * U; ev.push({ t: t, d: d, sym: sym }); t += d + U; });
+      t += 2 * U; ev.push({ t: t, sep: true });
+    });
+    var base = c ? c.currentTime : 0;
+    ev.forEach(function (e) {
+      if (e.sep) { later(function () { $('mo').textContent += '  '; }, e.t * 1000); return; }
+      if (c) { tone(base + e.t, e.d, 660, 0, 0.18); }
+      later(function () { $('lamp').classList.add('on'); $('mo').textContent += (e.sym === '.' ? '·' : '–'); }, e.t * 1000);
+      later(function () { $('lamp').classList.remove('on'); }, (e.t + e.d) * 1000);
+    });
+    return t;
+  }
+  function pad3(s) { s = String(s).replace(/[^0-9]/g, ''); while (s.length < 3) { s = '0' + s; } return s.slice(0, 3); }
+  function setF(v) { var f = pad3(v); $('fi').value = f; $('fd').textContent = f; }
+  function setStatus(t) { $('fs').textContent = t; }
+
+  function listen() {
+    clearTimers(); $('mo').textContent = ''; $('tx').innerHTML = ''; $('lamp').classList.remove('on');
+    var f = pad3($('fi').value); setF(f);
+    var m = FREQ[f];
+    noise(m ? 0.05 : 0.12);
+    if (!m) {
+      setStatus('Parasites');
+      $('tx').innerHTML = '<p class="sys">Rien que des parasites sur ' + f + '.</p>';
+      later(quiet, 3000); later(function () { setStatus('En veille'); }, 3000);
+      return;
+    }
+    setStatus('Réception');
+    if (!S.heard[f]) { S.heard[f] = true; save(); drawNotes(); }
+    var at = 600, endAt = 0;
+    m.lines.forEach(function (ln) {
+      var startAt = at;
+      later(function () {
+        var p = document.createElement('p');
+        if (ln.sys) { p.className = 'sys'; p.textContent = ln.sys; } else { p.innerHTML = '<b>' + ln.who + '</b> ' + ln.txt; }
+        $('tx').appendChild(p);
+        if (ln.morse) { playMorse(ln.morse); }
+      }, startAt);
+      if (ln.morse) { endAt = Math.max(endAt, startAt + morseLen(ln.morse) * 1000 + 800); }
+      at += ln.morse ? 1200 : 1700;
+    });
+    later(function () { quiet(); setStatus('Fin de transmission'); }, Math.max(at, endAt) + 800);
+  }
+
+  /* ---------- Téléphone ---------- */
+  var CALLS = {
+    '5550147': { id: 'joyce', who: 'Joyce Byers',
+      intro: `« Allô ? … Oui, c'est moi, Joyce. Vous avez des nouvelles de Will ? »`,
+      qs: [
+        { q: `Que s'est-il passé ce soir-là ?`, a: `« Will devait rentrer à vingt et une heures. À vingt et une heures dix, j'ai commencé à appeler tout le monde. Personne ne savait rien. »` },
+        { q: `Pourquoi les lampes clignotaient-elles ?`, a: `« Pas au hasard. Par groupes, comme si elles voulaient dire quelque chose. J'ai peint l'alphabet sur le mur du salon, et j'ai accroché des guirlandes. Allez regarder : notez les lettres, dans l'ordre. »` },
+        { q: `Will avait-il un cahier ?`, a: `« Oui, un cahier à spirale. Il y note tout, même ses secrets. Je vous l'ai mis dans votre pochette, avec la liste de ses contacts. Ne le montrez à personne. »` },
+        { q: `Savez-vous où il pourrait être ?`, a: `« Non. Mais le talkie de Will est resté allumé, bloqué sur une fréquence. Il n'aurait jamais fait ça sans raison. »` },
+        { q: `Jonathan était-il avec vous ?`, a: `« Jonathan travaillait. C'est lui qui a retrouvé le vélo. Ne soupçonnez pas mon fils, je vous en prie. »` }
+      ] },
+    '5550100': { id: 'hopper', who: 'Chef Hopper, commissariat',
+      intro: `« Commissariat de Hawkins. … Ah, c'est vous. Je vous écoute. »`,
+      qs: [
+        { q: `Que sait la police sur la disparition ?`, a: `« Un gamin de douze ans qui ne rentre pas, un vélo à la lisière de la forêt, un talkie dans le panier. Pour l'instant, c'est tout. »` },
+        { q: `Jonathan Byers est-il suspect ?`, a: `« Il a fini son service à vingt-deux heures, cinq témoins. Il a retrouvé le vélo en rentrant. Je ne vois rien de ce côté. »` },
+        { q: `Y a-t-il un rapport ?`, a: `« Oui. Je vous l'ai glissé dans votre pochette. Certains passages sont noircis, et ce n'est pas de mon fait. »` },
+        { q: `Pourquoi le laboratoire n'a-t-il pas été fouillé ?`, a: `« On m'a répondu que tout était en règle. Je n'aime pas qu'on me réponde avant que je pose la question. »` },
+        { q: `Qui a signalé quelque chose à 21 h 47 ?`, req: 0, a: `« Benny, du restaurant. Un camion blanc. Je vous laisse lui parler : son numéro est sur ses tickets. »` }
+      ] },
+    '5550142': { id: 'benny', who: 'Benny Hammond',
+      intro: `« Benny's Burger Barn, j'écoute. »`,
+      qs: [
+        { q: `Qu'avez-vous vu cette nuit-là ?`, a: `« Un camion blanc, sans plaque, garé derrière le restaurant. Deux hommes en blouse qui regardaient du côté de la forêt. »` },
+        { q: `Qu'ont-ils commandé ?`, req: 0, a: `« Deux cafés noirs, payés en liquide. Je garde tous les tickets de la soirée dans une boîte, et je vous en ai mis une poignée dans votre pochette. Celui que vous cherchez date d'avant mon appel à la police, avec deux cafés, pas plus. »` },
+        { q: `Où sont-ils partis ?`, req: 0, a: `« Ils ont demandé la route de la carrière. Je l'ai noté au dos du ticket, pour ne pas oublier. »` }
+      ] },
+    '5550161': { id: 'wheeler', who: 'Mike Wheeler',
+      intro: `« Allô ? … Mike Wheeler. Euh, maman dort. Vous êtes qui ? »`,
+      qs: [
+        { q: `Que s'est-il passé pendant la partie ?`, a: `« On jouait comme d'habitude. Will était dans ses pensées, il a perdu un tour. Après la pizza, il s'est levé. »` },
+        { q: `À quelle heure est-il parti ?`, a: `« Dustin dit juste après la pizza. Lucas dit bien plus tard. Moi, je ne sais plus. Le ticket de pizza est resté sur la table. »` },
+        { q: `Parlez-moi de sa fiche de personnage.`, a: `« Il l'avait recopiée avec soin. Il a rangé son équipement dans un ordre bizarre, exprès. Il disait que les initiales ne mentent pas. »` }
+      ] },
+    '5550155': { id: 'arcade', who: 'Le gérant de la salle d\'arcade',
+      intro: `« Salle d'arcade, j'écoute. »`,
+      qs: [
+        { q: `Will Byers est-il passé chez vous ?`, a: `« Oui. Il a joué une partie et il a battu le record de la semaine. Il a pris son ticket de score, et il est parti vers vingt et une heures vingt-cinq. »` },
+        { q: `Quelqu'un le cherchait-il ?`, req: 0, a: `« Un homme en blouse blanche, vers vingt et une heures trente. Il n'est pas entré, il regardait par la vitre. Il a demandé si un gamin à vélo était passé, puis il est reparti vers la lisière. »` }
+      ] },
+    '5550199': { id: 'labo', who: 'Laboratoire national de Hawkins',
+      intro: `« Laboratoire national de Hawkins. Pour joindre un poste, composez-le maintenant. »`,
+      ext: {
+        '6310': `« Ici le poste 6310, technicien de nuit. Je ne suis pas à mon bureau. Le sous-sol est fermé depuis lundi soir. Rappel à l'équipe : le sous-sol ne s'ouvre qu'avec les quatre numéros. Laissez votre message après le signal. » [bip] [La ligne est coupée.]`
+      },
+      extFail: `« Ce poste n'existe pas. Au revoir. » [La ligne est coupée.]` }
+  };
+  var dialed = '', cur = null;
+  function fmtNum(d) { return d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : (d || '- - -'); }
+  function pShow() { $('pnum').textContent = fmtNum(dialed); }
+  function pStat(t) { $('pstat').textContent = t; }
+  function voiceStop() {
+    clearTimeout(voiceT); if (voiceA) { voiceA.pause(); }
+    if (window.musicDuck) { window.musicDuck(false); }
+    var b = document.getElementById('mus-s'); if (b) { b.hidden = true; }
+  }
+  function say(id) {
+    var r = VOICES[id];
+    if (!AUDIO_DIR || !r) { return; }
+    try {
+      var fl = r[2] || 'voix-vf.mp3'; if (!voiceA || voiceF !== fl) { if (voiceA) { voiceA.pause(); } voiceA = new Audio(AUDIO_DIR + fl); voiceF = fl; }
+      clearTimeout(voiceT); voiceA.pause(); voiceA.currentTime = r[0]; voiceA.volume = 1;
+      if (window.musicDuck) { window.musicDuck(true); }
+      var b = document.getElementById('mus-s'); if (b) { b.hidden = false; b.onclick = voiceStop; }
+      var p = voiceA.play(); if (p && p.catch) { p.catch(voiceStop); }
+      voiceT = setTimeout(voiceStop, (r[1] - r[0]) * 1000);
+    } catch (e) {}
+  }
+  function callLine(cls, who, txt) {
+    var p = document.createElement('p'); p.className = cls;
+    p.innerHTML = '<b>' + who + '</b> ' + txt; $('call').appendChild(p);
+  }
+  function hang() {
+    clearTimers(); cur = null; pStat('Libre'); $('call').innerHTML = '';
+  }
+  function dial() {
+    if (dialed.length < 7) { $('call').innerHTML = '<p class="sys">Il faut sept chiffres.</p>'; return; }
+    hang();
+    var C = CALLS[dialed];
+    var c = audio();
+    if (!C) {
+      pStat('Occupé'); if (c) { tone(c.currentTime, 0.4, 480, 620, 0.15); tone(c.currentTime + 0.6, 0.4, 480, 620, 0.15); }
+      $('call').innerHTML = '<p class="sys">Le numéro que vous avez composé n\'est pas attribué.</p>'; return;
+    }
+    pStat('Sonnerie…');
+    if (c) { tone(c.currentTime, 0.8, 440, 480, 0.12); tone(c.currentTime + 1.4, 0.8, 440, 480, 0.12); }
+    later(function () {
+      cur = { C: C };
+      pStat('En ligne');
+      callLine('npc', C.who, C.intro);
+      say(C.id + '-intro');
+      if (C.ext) { renderExt(); } else { renderQs(); }
+    }, 2600);
+  }
+  function renderQs() {
+    var old = $('choices'); if (old) { old.remove(); }
+    var C = cur.C, done = S.calls[C.id] || {};
+    var box = document.createElement('div'); box.className = 'choices'; box.id = 'choices';
+    C.qs.forEach(function (qq, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = qq.q;
+      var locked = qq.req !== undefined && !done[qq.req];
+      if (done[i] || locked) { b.disabled = true; }
+      if (locked) { b.title = 'Posez d\'abord une autre question.'; }
+      b.addEventListener('click', function () {
+        if (!cur) { return; }
+        callLine('you', 'Vous', qq.q); callLine('npc', C.who, qq.a); say(C.id + '-' + i);
+        S.calls[C.id] = S.calls[C.id] || {}; S.calls[C.id][i] = true; save(); drawNotes();
+        renderQs();
+      });
+      box.appendChild(b);
+    });
+    $('call').appendChild(box);
+  }
+  function renderExt() {
+    var f = document.createElement('form'); f.className = 'code'; f.id = 'extform'; f.autocomplete = 'off';
+    f.innerHTML = '<label class="lbl" for="ext">Poste</label><input type="text" id="ext" inputmode="numeric" maxlength="6"><button type="submit">Composer</button>';
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('ext').value.replace(/[^0-9]/g, ''); var C = cur.C;
+      callLine('you', 'Vous', 'Poste ' + v);
+      if (C.ext[v]) { callLine('npc', 'Messagerie du poste ' + v, C.ext[v]); say(C.id + '-' + v); S.calls[C.id] = S.calls[C.id] || {}; S.calls[C.id][v] = true; save(); drawNotes(); }
+      else { callLine('npc', C.who, C.extFail); }
+      f.remove(); pStat('Ligne coupée');
+    });
+    $('call').appendChild(f);
+  }
+
+  /* ---------- Mur du salon ---------- */
+  var LMSG = 'DEUX TROIS HUIT', LT = [], lslow = false;
+  var LCOL = ['#e2403a', '#f0b548', '#5aa7e8', '#7bdc7e', '#c58af0'];
+  function mountLights() {
+    var host = $('lights'); if (!host) { return; }
+    var rows = ['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ'], h = '<div class="lwall">';
+    rows.forEach(function (r, ri) {
+      h += '<div class="lrow">';
+      r.split('').forEach(function (ch, i) { h += '<span class="lb" data-l="' + ch + '" style="--c:' + LCOL[(i + ri * 3) % 5] + '"><i></i><b>' + ch + '</b></span>'; });
+      h += '</div>';
+    });
+    h += '</div><div class="lctl"><button type="button" id="b-lights">Écouter les lumières</button><button type="button" class="ghost" id="b-lslow" aria-pressed="false">Mode lent : non</button><span class="tag" id="lstat"></span></div>';
+    host.innerHTML = h;
+    $('b-lights').addEventListener('click', function () { say('lights'); playLights(); });
+    $('b-lslow').addEventListener('click', function () { lslow = !lslow; this.setAttribute('aria-pressed', lslow ? 'true' : 'false'); this.textContent = 'Mode lent : ' + (lslow ? 'oui' : 'non'); });
+  }
+  function playLights() {
+    LT.forEach(clearTimeout); LT = [];
+    var on = lslow ? 1100 : 650, gap = lslow ? 600 : 380, wordGap = lslow ? 1800 : 1300, t = 400;
+    var all = document.querySelectorAll('.lb'); Array.prototype.forEach.call(all, function (e) { e.classList.remove('on'); });
+    $('lstat').textContent = 'Message en cours…';
+    LMSG.split('').forEach(function (ch) {
+      if (ch === ' ') { t += wordGap; return; }
+      var el = document.querySelector('.lb[data-l="' + ch + '"]');
+      LT.push(setTimeout(function () { if (el) { el.classList.add('on'); } }, t));
+      LT.push(setTimeout(function () { if (el) { el.classList.remove('on'); } }, t + on));
+      t += on + gap;
+    });
+    LT.push(setTimeout(function () { $('lstat').textContent = 'Fin du message. Rejouez-le si besoin.'; }, t + 200));
+  }
+
+  /* ---------- Mur d'enquête ---------- */
+  var CARDS = [
+    { id: 'c1', g: 'A', t: 'Benny : un camion blanc sans plaque, deux hommes en blouse, derrière le restaurant', ok: function () { return S.open.benny; } },
+    { id: 'c2', g: 'A', t: 'M. Clarke : une camionnette blanche près de l\'antenne, sans plaque lisible', ok: function () { return S.open.ecole; } },
+    { id: 'c4', g: 'A', t: 'Registre de la grille : la camionnette n° 3 est sortie à 21 h 05', ok: function () { return S.open.grille; } },
+    { id: 'c5', g: 'A', t: 'Deux hommes ont payé deux cafés en liquide chez Benny\'s (voir ticket)', ok: function () { return S.open.benny; } },
+    { id: 'c8', g: 'A', t: 'Commissariat : Benny signale le camion blanc à 21 h 47', ok: function () { return S.open.commissariat; } },
+    { id: 'c9', g: 'B', t: 'Chez les Wheeler : Will quitte la partie à 20 h 52', ok: function () { return S.open.foret; } },
+    { id: 'c7', g: 'B', t: 'Arcade : Will fait le record de la semaine, ticket de score à l\'appui', ok: function () { return S.open.arcade; } },
+    { id: 'c12', g: 'B', t: 'Dernière transmission de Will : « …il fait noir… »', ok: function () { return S.heard['214']; } },
+    { id: 'c3', g: 'C', t: 'Antenne : l\'émetteur s\'allume à 21 h 38, commandé à distance depuis le laboratoire', ok: function () { return S.open.antenne; } },
+    { id: 'c6', g: 'C', t: 'Forêt : piquet n° 07, étiquette sans nom, planté récemment', ok: function () { return S.open.foret; } },
+    { id: 'c10', g: 'C', t: 'Carrière : clôture cisaillée, piquet n° 08, même étiquette que dans la forêt', ok: function () { return S.open.carriere; } },
+    { id: 'c11', g: 'C', t: 'Radio : des voix du laboratoire parlent d\'un « sujet hors secteur »', ok: function () { return S.heard['087']; } }
+  ];
+  var selCard = null;
+  function cardById(id) { return CARDS.filter(function (c) { return c.id === id; })[0]; }
+  function drawBoard() {
+    var b = $('board'), svg = $('threads'); b.innerHTML = ''; b.appendChild(svg);
+    CARDS.forEach(function (c) {
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pin'; btn.setAttribute('data-card', c.id);
+      if (c.ok()) { btn.textContent = c.t; if (selCard === c.id) { btn.classList.add('sel'); } }
+      else { btn.classList.add('locked'); btn.textContent = '?'; btn.setAttribute('aria-label', 'Pièce non découverte'); btn.disabled = true; }
+      btn.addEventListener('click', function () { pickCard(c.id); });
+      b.appendChild(btn);
+    });
+    drawLinks(); drawThreads();
+  }
+  function hasLink(a, b) { return S.links.some(function (l) { return (l[0] === a && l[1] === b) || (l[0] === b && l[1] === a); }); }
+  function pickCard(id) {
+    if (!selCard) { selCard = id; }
+    else if (selCard === id) { selCard = null; }
+    else {
+      if (hasLink(selCard, id)) { S.links = S.links.filter(function (l) { return !((l[0] === selCard && l[1] === id) || (l[0] === id && l[1] === selCard)); }); }
+      else { S.links.push([selCard, id]); }
+      selCard = null; save(); $('wallmsg').textContent = ''; $('wallmsg').className = 'wallmsg';
+    }
+    drawBoard();
+  }
+  function drawLinks() {
+    var h = '';
+    S.links.forEach(function (l, i) {
+      var a = cardById(l[0]), b = cardById(l[1]);
+      h += '<button type="button" data-link="' + i + '" title="Défaire ce fil">' + short(a.t) + ' — ' + short(b.t) + ' ✕</button>';
+    });
+    $('linklist').innerHTML = h;
+    Array.prototype.forEach.call($('linklist').querySelectorAll('button'), function (btn) {
+      btn.addEventListener('click', function () { S.links.splice(parseInt(btn.getAttribute('data-link'), 10), 1); save(); drawBoard(); });
+    });
+  }
+  function short(t) { return t.length > 26 ? t.slice(0, 24).trim() + '…' : t; }
+  function drawThreads() {
+    var board = $('board'), svg = $('threads'); if (!board.offsetWidth) { return; }
+    var br = board.getBoundingClientRect(); svg.setAttribute('viewBox', '0 0 ' + br.width + ' ' + br.height);
+    var d = '';
+    S.links.forEach(function (l) {
+      var a = board.querySelector('[data-card="' + l[0] + '"]'), b = board.querySelector('[data-card="' + l[1] + '"]'); if (!a || !b) { return; }
+      var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      var x1 = ra.left - br.left + ra.width / 2, y1 = ra.top - br.top + 3, x2 = rb.left - br.left + rb.width / 2, y2 = rb.top - br.top + 3;
+      var mx = (x1 + x2) / 2, my = Math.max(y1, y2) + 34;
+      d += '<path d="M' + x1 + ' ' + y1 + ' Q' + mx + ' ' + my + ' ' + x2 + ' ' + y2 + '"/>';
+    });
+    svg.innerHTML = d;
+  }
+  function components() {
+    var parent = {};
+    function find(x) { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; }
+    CARDS.forEach(function (c) { parent[c.id] = c.id; });
+    S.links.forEach(function (l) { parent[find(l[0])] = find(l[1]); });
+    var comps = {};
+    CARDS.forEach(function (c) { var r = find(c.id); (comps[r] = comps[r] || []).push(c); });
+    return Object.keys(comps).map(function (k) { return comps[k]; }).filter(function (g) { return g.length > 1; });
+  }
+  function analyse() {
+    var msg = $('wallmsg'); msg.className = 'wallmsg';
+    var missing = CARDS.filter(function (c) { return !c.ok(); }).length;
+    if (!S.links.length) { msg.textContent = 'Le mur est vide. Reliez des pièces qui parlent de la même chose.'; return; }
+    var comps = components(), mixed = 0, pure = 0;
+    comps.forEach(function (g) {
+      var gs = {}; g.forEach(function (c) { gs[c.g] = 1; });
+      if (Object.keys(gs).length > 1) { mixed++; } else { pure++; }
+    });
+    var complete = 0;
+    ['A', 'B', 'C'].forEach(function (G) {
+      var all = CARDS.filter(function (c) { return c.g === G; });
+      if (comps.some(function (g) { return g.length === all.length && g.every(function (c) { return c.g === G; }); })) { complete++; }
+    });
+    if (mixed) { msg.textContent = 'Au moins un fil relie deux pistes qui n\'ont rien à voir. ' + pure + ' groupe(s) cohérent(s) pour l\'instant.'; return; }
+    if (missing) { msg.textContent = 'Vos fils tiennent, mais il manque ' + missing + ' pièce(s) au mur. Explorez les lieux et écoutez les ondes.'; return; }
+    if (complete < 3) { msg.textContent = 'Vos fils sont cohérents : ' + complete + ' piste(s) sur 3 sont complètes. Il reste des pièces à relier.'; return; }
+    S.wall = true; save();
+    msg.className = 'wallmsg good';
+    msg.textContent = 'Trois pistes, un seul point commun : le laboratoire. Un nouveau lieu est apparu sur la carte, le sous-sol du laboratoire. Il s\'ouvre avec quatre numéros de deux chiffres, dans l\'ordre donné à la radio.';
+    drawMap(); drawProgress();
+  }
+
+  /* ---------- Carte ---------- */
+  var current = null;
+  function visible(z) { return !z.hiddenUntil || S[z.hiddenUntil]; }
+  function drawMap() {
+    var s = '<svg class="map" viewBox="0 0 420 480" role="group" aria-label="Carte de Hawkins, onze lieux">' +
+      '<defs><pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" style="stroke:var(--ink-soft)" stroke-width="1" opacity=".45"/></pattern></defs>' +
+      '<g class="road"><path d="M8 125 H412"/><path d="M8 245 H412"/><path d="M8 365 H412"/><path d="M135 0 V480"/><path d="M265 0 V480"/></g>';
+    ZONES.forEach(function (z) {
+      if (!visible(z)) { return; }
+      var open = !!S.open[z.id];
+      s += '<g class="zone' + (current === z.id ? ' sel' : '') + '" data-zone="' + z.id + '" tabindex="0" role="button" aria-label="' + (open ? z.name : 'Lieu verrouillé') + '">';
+      var cls = z.kind === 'poly' ? 'forest' : (z.kind === 'pit' ? 'pit' : 'bld');
+      if (z.kind === 'poly' || z.kind === 'pit') {
+        s += '<polygon class="' + cls + '" points="' + z.pts + '"' + (open ? '' : ' style="fill:url(#hatch);stroke:var(--ink-soft);stroke-dasharray:4 3"') + '/>';
+      } else {
+        if (z.fence) { s += '<rect class="fence beacon" x="' + (z.x - 7) + '" y="' + (z.y - 7) + '" width="' + (z.w + 14) + '" height="' + (z.h + 14) + '" rx="3"/>'; }
+        s += '<rect class="bld' + (open ? '' : ' locked') + '" x="' + z.x + '" y="' + z.y + '" width="' + z.w + '" height="' + z.h + '" rx="3"/>';
+      }
+      var cx = z.cx !== undefined ? z.cx : z.x + z.w / 2, cy = z.cy !== undefined ? z.cy : z.y + z.h / 2;
+      if (open) {
+        var n = z.lines.length, lh = 16, y0 = cy - ((n - 1) * lh) / 2 + 5;
+        z.lines.forEach(function (ln, i) { s += '<text class="zl" x="' + cx + '" y="' + (y0 + i * lh) + '">' + ln + '</text>'; });
+      } else {
+        s += '<text class="zq" x="' + cx + '" y="' + (cy + 9) + '">?</text>';
+      }
+      s += '</g>';
+    });
+    s += '<g><circle class="lamp" cx="32" cy="147" r="3" fill="#e2403a"/><circle class="lamp" cx="56" cy="145" r="3" fill="#f0b548"/><circle class="lamp" cx="80" cy="147" r="3" fill="#5aa7e8"/><circle class="lamp" cx="104" cy="145" r="3" fill="#e2403a"/><circle class="lamp" cx="128" cy="147" r="3" fill="#f0b548"/></g></svg>';
+    $('map').innerHTML = s;
+  }
+  function drawProgress() {
+    var h = '';
+    ZONES.forEach(function (z) { if (visible(z) || z.id === 'sous') { h += '<i class="' + (S.open[z.id] ? 'on' : '') + '"></i>'; } });
+    $('progress').innerHTML = h;
+  }
+  function drawNotes() {
+    var items = ZONES.filter(function (z) { return S.open[z.id] && z.id !== 'sous'; });
+    var h = '<summary>Carnet d\'enquête (' + Object.keys(S.open).length + ' lieux ouverts)</summary><ul>';
+    items.forEach(function (z) { h += '<li><b>' + z.name + '.</b> ' + z.note + '</li>'; });
+    var fr = Object.keys(S.heard).sort();
+    if (fr.length) { h += '<li><b>Fréquences écoutées.</b> ' + fr.map(function (f) { return f + ' (' + FREQ[f].title + ')'; }).join(' · ') + '</li>'; }
+    var cl = Object.keys(S.calls);
+    if (cl.length) { h += '<li><b>Appels passés.</b> ' + cl.map(function (id) { var n = Object.keys(CALLS).filter(function (k) { return CALLS[k].id === id; })[0]; return CALLS[n].who; }).join(' · ') + '</li>'; }
+    $('notes').innerHTML = h + '</ul>';
+  }
+
+  function openZone(id, scroll) {
+    var z = ZONES.filter(function (x) { return x.id === id; })[0];
+    if (!z || !visible(z)) { return; }
+    current = id; drawMap();
+    var h;
+    if (S.open[id]) {
+      h = '<div class="doc"><div class="zhead"><h2>' + z.name + '</h2><span class="tag">Dossier ouvert</span></div>' + z.common() +
+        (z.endroit ? z.endroit() : '') + (z.envers ? '<div class="only-envers">' + z.envers() + '</div>' : '') + '</div>';
+    } else {
+      h = '<div class="card lockcard"><div class="zhead"><h2>Lieu verrouillé</h2><span class="tag">Code requis</span></div>' +
+        '<p>Ce lieu reste fermé tant que vous n\'avez pas le bon code.</p><p class="hint">' + z.hint + '</p>' +
+        '<form class="code" data-zone-form="' + id + '" autocomplete="off"><label class="lbl" for="zc-' + id + '">Code</label>' +
+        '<input type="text" id="zc-' + id + '" autocapitalize="characters" spellcheck="false"><button type="submit">Ouvrir</button><p class="err" role="alert"></p></form></div>';
+    }
+    $('panel').innerHTML = h;
+    $('maphint').hidden = true;
+    if (id === 'byers' && S.open.byers) { mountLights(); }
+    if (scroll) { $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+
+  function setEnv(on) {
+    S.env = !!on; save();
+    document.body.classList.toggle('envers', S.env);
+    var b = $('b-env'); b.setAttribute('aria-pressed', S.env ? 'true' : 'false'); b.textContent = S.env ? 'Revenir à l\'Endroit' : 'Voir l\'Envers';
+  }
+  function show(view) { ['v-portal', 'v-intro', 'v-app'].forEach(function (id) { $(id).hidden = (id !== view); }); window.scrollTo(0, 0); }
+  function route() {
+    setEnv(S.env);
+    if (!S.portal) { show('v-portal'); return; }
+    if (!S.intro) { show('v-intro'); return; }
+    show('v-app'); drawMap(); drawProgress(); drawNotes(); drawBoard();
+    $('b-snd').setAttribute('aria-pressed', S.snd ? 'true' : 'false'); $('b-snd').textContent = S.snd ? 'Son : activé' : 'Son : coupé';
+  }
+
+  /* ---------- Événements ---------- */
+  $('f-portal').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (check('portal', $('portal-code').value)) { S.portal = true; save(); route(); }
+    else { $('portal-err').textContent = 'Accès refusé. Le message est codé : relisez-le.'; }
+  });
+  $('b-start').addEventListener('click', function () { S.intro = true; save(); route(); });
+  $('b-env').addEventListener('click', function () { setEnv(!S.env); });
+  $('map').addEventListener('click', function (e) { var g = e.target.closest ? e.target.closest('.zone') : null; if (g) { openZone(g.getAttribute('data-zone'), true); } });
+  $('map').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { var g = e.target.closest ? e.target.closest('.zone') : null; if (g) { e.preventDefault(); openZone(g.getAttribute('data-zone'), true); } }
+  });
+  $('panel').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, err = f.querySelector('.err'), zid = f.getAttribute('data-zone-form');
+    if (zid) {
+      if (check(zid, f.querySelector('input').value)) { S.open[zid] = true; save(); say(zid); drawProgress(); drawNotes(); drawBoard(); openZone(zid, false); }
+      else { err.textContent = 'Ce code n\'ouvre rien ici.'; }
+    } else if (f.id === 'f-accuse') {
+      var s = f.querySelector('input[name="s"]:checked'), p = f.querySelector('input[name="p"]:checked'), w = f.querySelector('input[name="w"]:checked');
+      if (!s || !p || !w) { $('accuse-err').textContent = 'Répondez aux trois questions.'; return; }
+      if (s.value === 'labo' && p.value === 'b' && w.value === 'envers') { S.solved = true; save(); say('solved'); openZone('sous', false); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      else {
+        var msg = 'Le dossier ne tient pas. Relisez les témoignages, réécoutez les ondes et relisez votre mur.';
+        if (s.value !== 'labo') { msg = 'Ce n\'est pas la bonne personne. Qui savait que quelque chose se passerait cette nuit-là ?'; }
+        else if (p.value !== 'b') { msg = 'Bonne piste, mais la preuve que vous avancez ne suffit pas. Qu\'est-ce qui relie le laboratoire aux lieux visités ?'; }
+        else if (w.value !== 'envers') { msg = 'Le responsable et la preuve sont bons, mais pas l\'endroit où se trouve Will. Que montrait chaque lieu de l\'autre côté ?'; }
+        $('accuse-err').textContent = ''; $('verdict').innerHTML = verdictHtml(false, msg);
+      }
+    }
+  });
+
+  $('b-minus').addEventListener('click', function () { var v = parseInt($('fi').value || '0', 10) - 1; setF(v < 0 ? 999 : v); });
+  $('b-plus').addEventListener('click', function () { var v = parseInt($('fi').value || '0', 10) + 1; setF(v > 999 ? 0 : v); });
+  $('fi').addEventListener('input', function () { $('fi').value = $('fi').value.replace(/[^0-9]/g, '').slice(0, 3); $('fd').textContent = pad3($('fi').value); });
+  $('fi').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); listen(); } });
+  $('b-listen').addEventListener('click', listen);
+  $('b-snd').addEventListener('click', function () {
+    S.snd = !S.snd; save(); this.setAttribute('aria-pressed', S.snd ? 'true' : 'false'); this.textContent = S.snd ? 'Son : activé' : 'Son : coupé';
+    if (!S.snd) { quiet(); }
+  });
+
+  var kh = '';
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].forEach(function (k) { kh += '<button type="button" data-k="' + k + '">' + k + '</button>'; });
+  $('keys').innerHTML = kh;
+  $('keys').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null; if (!b) { return; }
+    var k = b.getAttribute('data-k'); if (!/[0-9]/.test(k) || dialed.length >= 7) { return; }
+    dialed += k; pShow(); var c = audio(); if (c) { tone(c.currentTime, 0.08, 770, 1209, 0.1); }
+  });
+  $('b-del').addEventListener('click', function () { dialed = dialed.slice(0, -1); pShow(); });
+  $('b-call').addEventListener('click', dial);
+  $('b-hang').addEventListener('click', function () { hang(); dialed = ''; pShow(); });
+
+  $('b-analyse').addEventListener('click', analyse);
+  $('d-wall').addEventListener('toggle', function () { if (this.open) { drawBoard(); } });
+  window.addEventListener('resize', drawThreads);
+
+  var armed = false;
+  $('b-reset').addEventListener('click', function () {
+    if (!armed) { armed = true; this.textContent = 'Confirmer : tout effacer ?'; return; }
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    clearTimers(); quiet(); LT.forEach(clearTimeout);
+    S = DEF(); armed = false; this.textContent = 'Effacer ma progression'; current = null; selCard = null; dialed = ''; cur = null;
+    $('panel').innerHTML = ''; $('maphint').hidden = false; $('portal-code').value = ''; $('tx').innerHTML = ''; $('mo').textContent = ''; $('call').innerHTML = ''; $('wallmsg').textContent = '';
+    setF('000'); setStatus('En veille'); pShow(); pStat('Libre');
+    route();
+  });
+
+  var mt = '';
+  Object.keys(MORSE).forEach(function (k) { mt += '<span><b>' + k + '</b>' + MORSE[k].replace(/\./g, '·').replace(/-/g, '–') + '</span>'; });
+  $('morse-table').innerHTML = mt;
+
+  route();
+})();
+</script>
+
+<div class="mus" id="mus" role="group" aria-label="Musique de fond">
+  <button type="button" id="mus-s" hidden aria-label="Arrêter la voix" title="Arrêter la voix">■</button>
+  <button type="button" id="mus-t" aria-pressed="false" aria-label="Activer la musique" title="Musique">♪</button>
+  <span class="mus-extra">
+    <button type="button" id="mus-n" aria-label="Piste suivante" title="Piste suivante">⏭</button>
+    <input type="range" id="mus-v" min="0" max="100" value="35" aria-label="Volume de la musique">
+    <span class="mus-title" id="mus-name"></span>
+  </span>
+</div>
+<script>
+(function () {
+  'use strict';
+  var DIR = 'musique/';
+  var TRACKS = [{f:"hawkins-lab.mp3",t:"Hawkins Lab"},{f:"the-upside-down.mp3",t:"The Upside Down"},{f:"eleven.mp3",t:"Eleven"},{f:"the-first-i-love-you.mp3",t:"The First I Love You"},{f:"kids.mp3",t:"Kids"},{f:"eight-fifteen.mp3",t:"Eight Fifteen"}];
+  var KEY = 'st-music-';
+  var el = document.getElementById('mus'), bt = document.getElementById('mus-t'), bn = document.getElementById('mus-n'),
+      bv = document.getElementById('mus-v'), nm = document.getElementById('mus-name');
+  var a = new Audio(); a.preload = 'auto';
+  var i = 0, on = false, vol = 0.35, duck = 1, fade = null;
+  function store(k, v) { try { if (v === undefined) { return localStorage.getItem(KEY + k); } localStorage.setItem(KEY + k, v); } catch (e) { return null; } }
+  var sv = store('vol'); if (sv !== null && sv !== undefined && !isNaN(+sv)) { vol = Math.min(1, Math.max(0, +sv)); }
+  bv.value = Math.round(vol * 100);
+  function apply() { a.volume = Math.min(1, vol * duck); }
+  function load() { a.src = DIR + TRACKS[i].f; nm.textContent = TRACKS[i].t; }
+  function play() { var p = a.play(); if (p && p.catch) { p.catch(function () { setOn(false, true); }); } }
+  function setOn(v, silent) { on = v; bt.setAttribute('aria-pressed', v ? 'true' : 'false'); bt.setAttribute('aria-label', v ? 'Couper la musique' : 'Activer la musique'); el.classList.toggle('open', v); if (!silent) { store('on', v ? '1' : '0'); } if (!v) { a.pause(); } }
+  function next() { i = (i + 1) % TRACKS.length; load(); if (on) { apply(); play(); } }
+  function start() { if (!a.src) { load(); } apply(); setOn(true); play(); }
+  bt.addEventListener('click', function () { if (on) { setOn(false); } else { start(); } });
+  bn.addEventListener('click', next);
+  bv.addEventListener('input', function () { vol = bv.value / 100; store('vol', String(vol)); apply(); });
+  a.addEventListener('ended', next);
+  a.addEventListener('error', function () { if (TRACKS.length > 1) { var t = i; next(); if (i === t) { setOn(false, true); } } });
+  /* Baisse la musique pendant une voix : window.musicDuck(true/false) */
+  window.musicDuck = function (v) { duck = v ? 0.25 : 1; apply(); };
+  /* Si la musique était activée à la visite précédente, elle repart au premier toucher (les navigateurs exigent un geste). */
+  if (store('on') === '1') {
+    var once = function () { document.removeEventListener('pointerdown', once, true); if (!on) { start(); } };
+    document.addEventListener('pointerdown', once, true);
+    el.classList.add('open');
+  }
+})();
+</script>
+
+</body>
+</html>
