@@ -236,6 +236,20 @@ body.envers .doc button { background: var(--amber); color: #1a0d0b; }
 .mus input[type=range] { width: 84px; accent-color: currentColor; }
 .mus .mus-title { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8; }
 @media (max-width: 420px) { .mus .mus-title { display: none; } }
+
+.envtoast { position: fixed; z-index: 60; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); top: calc(10px + env(safe-area-inset-top, 0px)); margin-inline: auto; max-width: 560px; background: var(--card, var(--paper)); color: var(--ink); border: 2px solid var(--amber, var(--wax)); border-radius: 8px; padding: 12px 14px; box-shadow: 0 10px 28px rgba(0,0,0,.45); display: flex; gap: 12px; align-items: center; font-size: 15px; line-height: 1.4; }
+.envtoast p { margin: 0; flex: 1; min-width: 0; }
+.envtoast b { display: block; letter-spacing: .06em; text-transform: uppercase; color: var(--amber, var(--wax)); }
+.envtoast button { flex: none; min-height: 40px; }
+.envs { margin-top: 20px; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+.envs h3 { font-size: 1.1rem; margin: 0 0 6px; }
+.envs ul { list-style: none; margin: 0; padding: 0; }
+.envs li { padding: 6px 0; border-bottom: 1px dotted var(--line); display: grid; grid-template-columns: 2.2rem 1fr; gap: 8px; align-items: start; }
+.envs li:last-child { border-bottom: 0; }
+.envs li.off { opacity: .55; }
+.envs li.fresh b { color: var(--amber, var(--wax)); }
+.envs .ico { font-size: 1.15rem; line-height: 1.3; }
+.envs small { display: block; opacity: .8; }
 </style>
 </head>
 <body>
@@ -782,6 +796,7 @@ body.envers .doc button { background: var(--amber); color: #1a0d0b; }
       cur = { C: C };
       pStat('En ligne');
       callLine('npc', C.who, C.intro);
+      if (C.id === 'joyce') { S.joyce = true; save(); drawNotes(); }
       say(C.id + '-intro');
       if (C.ext) { renderExt(); } else { renderQs(); }
     }, 2600);
@@ -981,7 +996,57 @@ body.envers .doc button { background: var(--amber); color: #1a0d0b; }
     ZONES.forEach(function (z) { if (visible(z) || z.id === 'sous') { h += '<i class="' + (S.open[z.id] ? 'on' : '') + '"></i>'; } });
     $('progress').innerHTML = h;
   }
+  /* ---------- Enveloppes de la pochette ---------- */
+  var ENVS = [
+    { n: 1, quiet: true, test: function () { return true; }, msg: 'Ouverte au départ : le mot de la bande et l\'avis de recherche.' },
+    { n: 2, test: function () { return !!(S.joyce || (S.calls && S.calls.joyce)); }, msg: 'Vous avez parlé à Joyce. Vous pouvez ouvrir l\'enveloppe n°2.' },
+    { n: 3, test: function () { return !!S.open.wheeler; }, msg: 'Vous êtes chez les Wheeler. Vous pouvez ouvrir l\'enveloppe n°3.' },
+    { n: 4, test: function () { return !!S.open.commissariat; }, msg: 'Vous êtes au commissariat. Vous pouvez ouvrir l\'enveloppe n°4.' },
+    { n: 5, test: function () { return !!S.open.benny; }, msg: 'Vous êtes chez Benny\'s. Vous pouvez ouvrir l\'enveloppe n°5.' },
+    { n: 6, test: function () { return !!S.open.arcade; }, msg: 'Vous êtes à la salle d\'arcade. Vous pouvez ouvrir l\'enveloppe n°6.' },
+    { n: 7, test: function () { return !!S.open.antenne; }, msg: 'Vous avez examiné l\'antenne radio. Vous pouvez ouvrir l\'enveloppe n°7.' },
+    { n: 8, test: function () { return !!S.solved; }, msg: 'L\'enquête est résolue. Vous pouvez ouvrir l\'enveloppe n°8, la dernière.' }
+  ];
+  var envNew = [];
+  function envDone(n) { return !!(S.encl && S.encl[n]); }
+  function envSync(silent) {
+    var fresh = [];
+    ENVS.forEach(function (e) {
+      if (!envDone(e.n) && e.test()) { S.encl = S.encl || {}; S.encl[e.n] = true; if (!silent && !e.quiet) { fresh.push(e); } }
+    });
+    if (fresh.length) { save(); envNew = envNew.concat(fresh.map(function (e) { return e.n; })); envToast(fresh); }
+    else if (silent) { save(); }
+    drawEnvs();
+  }
+  function envToast(list) {
+    var t = document.getElementById('envtoast');
+    if (!t) {
+      t = document.createElement('div'); t.id = 'envtoast'; t.className = 'envtoast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+      document.body.appendChild(t);
+    }
+    t.hidden = false;
+    t.innerHTML = '<p>' + list.map(function (e) { return '<b>Enveloppe n°' + e.n + ' disponible</b>' + e.msg; }).join('<br>') + '</p><button type="button" id="envok">OK</button>';
+    document.getElementById('envok').onclick = function () { t.hidden = true; envNew = []; drawEnvs(); };
+  }
+  function drawEnvs() {
+    var el = document.getElementById('envs');
+    var anchor = document.getElementById('notes');
+    if (!anchor) { return; }
+    if (!el) { el = document.createElement('div'); el.id = 'envs'; el.className = 'envs'; anchor.parentNode.insertBefore(el, anchor); }
+    var h = '<h3>Enveloppes de la pochette</h3><ul>';
+    ENVS.forEach(function (e) {
+      if (envDone(e.n)) {
+        var fresh = envNew.indexOf(e.n) >= 0;
+        h += '<li class="' + (fresh ? 'fresh' : '') + '"><span class="ico" aria-hidden="true">✉</span><span><b>Enveloppe n°' + e.n + (fresh ? ' : à ouvrir maintenant' : '') + '</b><small>' + (e.quiet ? e.msg : e.msg) + '</small></span></li>';
+      } else {
+        h += '<li class="off"><span class="ico" aria-hidden="true">🔒</span><span><b>Enveloppe n°' + e.n + '</b><small>Pas encore. Elle sera annoncée ici.</small></span></li>';
+      }
+    });
+    el.innerHTML = h + '</ul>';
+  }
+
   function drawNotes() {
+    envSync();
     var items = ZONES.filter(function (z) { return S.open[z.id] && z.id !== 'sous'; });
     var h = '<summary>Carnet d\'enquête (' + Object.keys(S.open).length + ' lieux ouverts)</summary><ul>';
     items.forEach(function (z) { h += '<li><b>' + z.name + '.</b> ' + z.note + '</li>'; });
@@ -1047,7 +1112,7 @@ body.envers .doc button { background: var(--amber); color: #1a0d0b; }
     } else if (f.id === 'f-accuse') {
       var s = f.querySelector('input[name="s"]:checked'), p = f.querySelector('input[name="p"]:checked'), w = f.querySelector('input[name="w"]:checked');
       if (!s || !p || !w) { $('accuse-err').textContent = 'Répondez aux trois questions.'; return; }
-      if (s.value === 'labo' && p.value === 'b' && w.value === 'envers') { S.solved = true; save(); say('solved'); openZone('sous', false); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      if (s.value === 'labo' && p.value === 'b' && w.value === 'envers') { S.solved = true; save(); say('solved'); envSync(); openZone('sous', false); $('panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
       else {
         var msg = 'Le dossier ne tient pas. Relisez les témoignages, réécoutez les ondes et relisez votre mur.';
         if (s.value !== 'labo') { msg = 'Ce n\'est pas la bonne personne. Qui savait que quelque chose se passerait cette nuit-là ?'; }
@@ -1099,6 +1164,7 @@ body.envers .doc button { background: var(--amber); color: #1a0d0b; }
   Object.keys(MORSE).forEach(function (k) { mt += '<span><b>' + k + '</b>' + MORSE[k].replace(/\./g, '·').replace(/-/g, '–') + '</span>'; });
   $('morse-table').innerHTML = mt;
 
+  envSync(true);
   route();
 })();
 </script>
